@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OKR 目标管理平台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>
+/* ============================================================
+   DESIGN SYSTEM — Inspired by Feishu OKR / Linear / Notion
+   ============================================================ */
+:root {
+  /* Brand */
+  --brand:#6366f1; --brand-light:#818cf8; --brand-dark:#4f46e5;
+  --brand-bg:rgba(99,102,241,.08); --brand-bg-hover:rgba(99,102,241,.14);
+
+  /* Semantic */
+  --green:#10b981; --green-bg:rgba(16,185,129,.1);
+  --amber:#f59e0b; --amber-bg:rgba(245,158,11,.1);
+  --red:#ef4444;   --red-bg:rgba(239,68,68,.1);
+  --blue:#3b82f6;  --blue-bg:rgba(59,130,246,.1);
+  --cyan:#06b6d4;  --cyan-bg:rgba(6,182,212,.1);
+
+  /* Neutral */
+  --bg:#f8fafc; --bg-raised:#ffffff; --bg-sunken:#f1f5f9;
+  --border:#e2e8f0; --border-light:#f1f5f9;
+  --text-primary:#0f172a; --text-secondary:#475569; --text-tertiary:#94a3b8;
+  --text-inverse:#ffffff;
+
+  /* Layout */
+  --sidebar-w:260px; --sidebar-w-collapsed:68px;
+  --header-h:56px; --radius:10px; --radius-lg:14px; --radius-xl:18px;
+
+  /* Shadows */
+  --shadow-xs:0 1px 2px rgba(0,0,0,.04);
+  --shadow-sm:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:0 4px 6px -1px rgba(0,0,0,.07),0 2px 4px -2px rgba(0,0,0,.05);
+  --shadow-lg:0 10px 15px -3px rgba(0,0,0,.08),0 4px 6px -4px rgba(0,0,0,.04);
+  --shadow-xl:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.04);
+
+  /* Transitions */
+  --ease:cubic-bezier(.4,0,.2,1);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Noto Sans SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text-primary);height:100vh;overflow:hidden;line-height:1.5;font-size:14px;}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px;}
+::-webkit-scrollbar-thumb:hover{background:var(--text-tertiary);}
+
+/* ====================== LOGIN ====================== */
+.login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);position:relative;overflow:hidden;}
+.login-page::before{content:'';position:absolute;top:-40%;right:-20%;width:800px;height:800px;border-radius:50%;background:radial-gradient(circle,rgba(99,102,241,.12) 0%,transparent 70%);pointer-events:none;}
+.login-page::after{content:'';position:absolute;bottom:-30%;left:-10%;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(16,185,129,.08) 0%,transparent 70%);pointer-events:none;}
+.login-card{background:var(--bg-raised);border:1px solid var(--border);border-radius:var(--radius-xl);padding:48px;width:420px;max-width:92%;box-shadow:var(--shadow-xl);position:relative;z-index:1;}
+.login-card .logo{display:flex;align-items:center;gap:12px;margin-bottom:32px;}
+.login-card .logo-icon{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--brand-light));display:flex;align-items:center;justify-content:center;font-size:22px;color:white;}
+.login-card .logo-text{font-size:20px;font-weight:700;color:var(--text-primary);letter-spacing:-.3px;}
+.login-card .logo-sub{font-size:12px;color:var(--text-tertiary);margin-top:2px;}
+.login-card h2{font-size:22px;font-weight:700;margin-bottom:6px;color:var(--text-primary);}
+.login-card .sub{color:var(--text-tertiary);font-size:14px;margin-bottom:28px;}
+.login-card .fg{margin-bottom:18px;}
+.login-card label{display:block;font-size:13px;font-weight:600;color:var(--text-secondary);margin-bottom:6px;}
+.login-card input{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:var(--radius);font-size:14px;background:var(--bg);color:var(--text-primary);transition:border-color .15s var(--ease);}
+.login-card input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-bg);}
+.login-card input::placeholder{color:var(--text-tertiary);}
+.btn-login{width:100%;padding:11px;background:var(--brand);color:white;border:none;border-radius:var(--radius);font-size:14px;font-weight:600;cursor:pointer;margin-top:6px;transition:all .15s var(--ease);}
+.btn-login:hover{background:var(--brand-dark);box-shadow:var(--shadow-md);}
+.login-err{color:var(--red);font-size:13px;text-align:center;margin-top:14px;min-height:20px;}
+.login-hint{text-align:center;margin-top:20px;font-size:12px;color:var(--text-tertiary);padding:10px;background:var(--bg-sunken);border-radius:var(--radius);}
+
+/* ====================== APP SHELL ====================== */
+.app-shell{display:flex;height:100vh;}
+
+/* ====================== SIDEBAR ====================== */
+.sidebar{width:var(--sidebar-w);min-width:var(--sidebar-w);background:var(--bg-raised);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh;transition:width .25s var(--ease),min-width .25s var(--ease);overflow:hidden;z-index:100;}
+.sidebar.collapsed{width:var(--sidebar-w-collapsed);min-width:var(--sidebar-w-collapsed);}
+
+/* Sidebar Header */
+.sidebar-hd{padding:16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border-light);min-height:56px;}
+.sidebar-brand{display:flex;align-items:center;gap:10px;min-width:0;}
+.sidebar-brand .icon{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--brand),var(--brand-light));display:flex;align-items:center;justify-content:center;font-size:17px;color:white;flex-shrink:0;}
+.sidebar-brand .text{font-size:15px;font-weight:700;color:var(--text-primary);white-space:nowrap;overflow:hidden;}
+.collapsed .sidebar-brand .text{opacity:0;width:0;}
+.collapsed .sidebar-toggle{display:none;}
+.collapsed .sidebar-brand .icon{cursor:pointer;}
+.collapsed .sidebar-brand .icon:hover{opacity:.8;}
+.sidebar-toggle{width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:var(--bg-raised);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--text-tertiary);flex-shrink:0;transition:all .15s;}
+.sidebar-toggle:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-bg);}
+
+/* Sidebar Nav */
+.sidebar-nav{flex:1;overflow-y:auto;padding:8px;}
+.nav-section{margin-bottom:4px;}
+.nav-section-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text-tertiary);padding:12px 10px 6px;white-space:nowrap;overflow:hidden;}
+.collapsed .nav-section-title{text-align:center;font-size:0;}
+.collapsed .nav-section-title::after{content:'···';font-size:14px;}
+
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;color:var(--text-secondary);transition:all .12s var(--ease);white-space:nowrap;overflow:hidden;position:relative;}
+.nav-item:hover{background:var(--bg-sunken);color:var(--text-primary);}
+.nav-item.active{background:var(--brand-bg);color:var(--brand);font-weight:600;}
+.nav-item .ni-icon{width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.nav-item .ni-text{overflow:hidden;white-space:nowrap;}
+.collapsed .nav-item .ni-text{opacity:0;width:0;}
+.collapsed .nav-item{justify-content:center;padding:10px;}
+
+/* Sidebar Footer */
+.sidebar-ft{padding:12px;border-top:1px solid var(--border-light);}
+.user-card{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;transition:background .12s;}
+.user-card:hover{background:var(--bg-sunken);}
+.user-card .avatar{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--brand),var(--cyan));color:white;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;}
+.user-card .info{min-width:0;overflow:hidden;}
+.user-card .info .name{font-size:13px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.user-card .info .role{font-size:11px;color:var(--text-tertiary);}
+.collapsed .user-card .info{display:none;}
+
+/* User Dropdown */
+.udrop{position:relative;}
+.udrop-menu{position:absolute;bottom:calc(100% + 6px);left:0;min-width:180px;background:var(--bg-raised);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-xl);display:none;z-index:200;overflow:hidden;padding:4px;}
+.udrop-menu.show{display:block;}
+.udrop-menu button{display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px;border:none;background:none;font-size:13px;color:var(--text-secondary);cursor:pointer;border-radius:8px;transition:all .1s;}
+.udrop-menu button:hover{background:var(--bg-sunken);color:var(--text-primary);}
+.udrop-menu button.danger{color:var(--red);}
+.udrop-menu button.danger:hover{background:var(--red-bg);}
+.udrop-menu .sep{height:1px;background:var(--border-light);margin:4px 0;}
+
+/* ====================== MAIN AREA ====================== */
+.main-area{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;}
+
+/* Header */
+.header{height:var(--header-h);min-height:var(--header-h);background:var(--bg-raised);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;gap:16px;}
+.header-left{display:flex;align-items:center;gap:10px;min-width:0;}
+.breadcrumb{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--text-tertiary);}
+.breadcrumb a{color:var(--brand);text-decoration:none;cursor:pointer;font-weight:500;}
+.breadcrumb a:hover{text-decoration:underline;}
+.breadcrumb .sep{color:var(--border);margin:0 2px;}
+.breadcrumb .cur{color:var(--text-primary);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.header-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+
+/* Content */
+.content{flex:1;overflow-y:auto;padding:24px;background:var(--bg);}
+
+/* ====================== BUTTONS ====================== */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;transition:all .12s var(--ease);}
+.btn:active{transform:scale(.97);}
+.btn-p{background:var(--brand);color:white;} .btn-p:hover{background:var(--brand-dark);box-shadow:var(--shadow-sm);}
+.btn-p-light{background:var(--brand-bg);color:var(--brand);} .btn-p-light:hover{background:var(--brand-bg-hover);}
+.btn-ghost{background:transparent;color:var(--text-secondary);border:1px solid var(--border);} .btn-ghost:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-bg);}
+.btn-danger{background:var(--red-bg);color:var(--red);} .btn-danger:hover{background:var(--red);color:white;}
+.btn-sm{padding:5px 10px;font-size:12px;border-radius:7px;}
+.btn-icon{width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:8px;background:transparent;border:1px solid var(--border);cursor:pointer;color:var(--text-tertiary);transition:all .12s;}
+.btn-icon:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-bg);}
+
+/* ====================== CARDS ====================== */
+.card{background:var(--bg-raised);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;transition:box-shadow .15s;}
+.card:hover{box-shadow:var(--shadow-sm);}
+.card-hd{padding:18px 22px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+.card-bd{padding:0 22px 18px;}
+
+/* ====================== DASHBOARD ====================== */
+.dash-greeting{margin-bottom:24px;}
+.dash-greeting h1{font-size:22px;font-weight:700;color:var(--text-primary);margin-bottom:4px;}
+.dash-greeting p{font-size:14px;color:var(--text-tertiary);}
+
+/* Metric Cards */
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:24px;}
+.metric{background:var(--bg-raised);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 20px;position:relative;overflow:hidden;transition:all .15s;}
+.metric:hover{box-shadow:var(--shadow-md);transform:translateY(-1px);cursor:pointer;}
+.metric::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.metric.m-brand::before{background:var(--brand);}
+.metric.m-green::before{background:var(--green);}
+.metric.m-amber::before{background:var(--amber);}
+.metric.m-red::before{background:var(--red);}
+.metric.m-blue::before{background:var(--blue);}
+.metric .m-icon{font-size:24px;margin-bottom:10px;opacity:.7;}
+.metric .m-label{font-size:12px;color:var(--text-tertiary);font-weight:500;margin-bottom:4px;}
+.metric .m-value{font-size:26px;font-weight:800;color:var(--text-primary);letter-spacing:-.5px;}
+.metric .m-sub{font-size:11px;color:var(--text-tertiary);margin-top:4px;}
+
+/* Dashboard Grid */
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;}
+.dash-card{background:var(--bg-raised);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;}
+.dash-card .dc-hd{padding:16px 20px;border-bottom:1px solid var(--border-light);display:flex;align-items:center;justify-content:space-between;}
+.dash-card .dc-hd h3{font-size:14px;font-weight:700;color:var(--text-primary);}
+.dash-card .dc-bd{padding:16px 20px;}
+
+/* Chart bars */
+.chart-bars{display:flex;align-items:flex-end;gap:10px;height:120px;padding:24px 0 4px;overflow:visible;position:relative;}
+.chart-bars .cb{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;position:relative;}
+.chart-bars .cb-bar{width:100%;border-radius:6px 6px 0 0;min-height:4px;max-width:60px;margin:0 auto;}
+.chart-bars .cb-label{font-size:10px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+.chart-bars .cb-val{font-size:13px;font-weight:700;color:var(--text-primary);position:absolute;top:-22px;left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 0 6px var(--bg-raised),0 0 4px var(--bg-raised);}
+
+/* Progress list */
+.prog-list .pl-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border-light);}
+.prog-list .pl-item:last-child{border-bottom:none;}
+.prog-list .pl-title{flex:1;font-size:13px;font-weight:500;color:var(--text-primary);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.prog-list .pl-bar{width:80px;flex-shrink:0;}
+.prog-list .pl-pct{font-size:12px;font-weight:700;min-width:36px;text-align:right;}
+
+/* Deadline list */
+.dl-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border-light);}
+.dl-item:last-child{border-bottom:none;}
+.dl-item .dl-tag{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600;white-space:nowrap;}
+.dl-item .dl-title{flex:1;font-size:13px;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.dl-item .dl-date{font-size:12px;color:var(--text-tertiary);white-space:nowrap;}
+
+/* Full-width table card */
+.dash-full{background:var(--bg-raised);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:20px;}
+.dash-full .dc-hd{padding:16px 20px;border-bottom:1px solid var(--border-light);display:flex;align-items:center;justify-content:space-between;}
+.dash-full .dc-hd h3{font-size:14px;font-weight:700;}
+
+/* ====================== TABLE ====================== */
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{text-align:left;padding:10px 16px;background:var(--bg-sunken);font-size:11px;font-weight:600;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);}
+.tbl td{padding:12px 16px;border-bottom:1px solid var(--border-light);font-size:13px;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr{cursor:pointer;transition:background .08s;}
+.tbl tr:hover{background:var(--bg-sunken);}
+
+/* ====================== PROGRESS BAR ====================== */
+.pg{height:6px;background:var(--bg-sunken);border-radius:3px;overflow:hidden;}
+.pg-fill{height:100%;border-radius:3px;transition:width .3s var(--ease);}
+.pg-fill.green{background:var(--green);}
+.pg-fill.amber{background:var(--amber);}
+.pg-fill.red{background:var(--red);}
+.pg-fill.blue{background:var(--brand);}
+.pg-lg{height:8px;}
+
+/* ====================== BADGE ====================== */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+.badge-green{background:var(--green-bg);color:var(--green);}
+.badge-amber{background:var(--amber-bg);color:var(--amber);}
+.badge-red{background:var(--red-bg);color:var(--red);}
+.badge-blue{background:var(--blue-bg);color:var(--blue);}
+.badge-gray{background:var(--bg-sunken);color:var(--text-tertiary);}
+.badge-brand{background:var(--brand-bg);color:var(--brand);}
+
+/* ====================== OKR DETAIL ====================== */
+.okr-header{background:var(--bg-raised);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;margin-bottom:20px;}
+.okr-header .oh-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px;}
+.okr-header .oh-title{display:flex;align-items:center;gap:10px;}
+.okr-header .oh-title .tag{font-size:10px;background:var(--brand);color:white;padding:3px 10px;border-radius:6px;font-weight:700;letter-spacing:.3px;}
+.okr-header .oh-title h2{font-size:20px;font-weight:700;color:var(--text-primary);}
+.okr-header .oh-meta{display:flex;gap:20px;font-size:13px;color:var(--text-tertiary);flex-wrap:wrap;}
+.okr-header .oh-meta span{display:flex;align-items:center;gap:5px;}
+.okr-header .oh-desc{font-size:13px;color:var(--text-secondary);line-height:1.7;padding:12px 16px;background:var(--bg-sunken);border-radius:var(--radius);margin-bottom:16px;}
+.okr-header .oh-progress{display:flex;align-items:center;gap:12px;}
+.okr-header .oh-progress .pg{flex:1;}
+.okr-header .oh-progress .pct{font-size:18px;font-weight:800;min-width:50px;text-align:right;}
+
+/* KR Cards */
+.kr-card{background:var(--bg-raised);border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:12px;cursor:pointer;overflow:hidden;transition:all .15s var(--ease);}
+.kr-card:hover{border-color:var(--brand-light);box-shadow:var(--shadow-md);transform:translateY(-1px);}
+.kr-card .kr-top{padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px;}
+.kr-card .kr-top .left{display:flex;align-items:center;gap:10px;flex:1;min-width:0;}
+.kr-card .kr-top .left .kr-tag{font-size:10px;background:var(--green);color:white;padding:2px 10px;border-radius:4px;font-weight:700;}
+.kr-card .kr-top .left h4{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.kr-card .kr-top .right{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.kr-card .kr-top .right .pg{width:100px;}
+.kr-card .kr-top .right .pct{font-size:14px;font-weight:700;min-width:40px;text-align:right;}
+.kr-card .kr-info{padding:0 22px 14px;font-size:12px;color:var(--text-tertiary);display:flex;gap:16px;}
+.kr-card .kr-info strong{color:var(--text-secondary);}
+
+/* P Items */
+.p-card{background:var(--bg-sunken);border:1px solid var(--border-light);border-radius:var(--radius);padding:14px 16px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:all .12s;}
+.p-card:hover{border-color:var(--brand-light);background:var(--bg-raised);}
+.p-card .pc-left{display:flex;align-items:center;gap:8px;flex:1;min-width:0;}
+.p-card .pc-left .pc-tag{font-size:10px;background:var(--amber);color:white;padding:2px 8px;border-radius:4px;font-weight:700;}
+.p-card .pc-left .pc-title{font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.p-card .pc-right{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-tertiary);flex-shrink:0;}
+.p-card .pc-right .pg{width:60px;}
+.p-card.overdue{border-color:var(--red);background:var(--red-bg);}
+
+/* Ledger */
+.ledger{background:var(--bg-raised);border:1px solid var(--border);border-radius:var(--radius-lg);margin-top:16px;overflow:hidden;}
+.ledger .ld-hd{padding:16px 22px;border-bottom:1px solid var(--border-light);display:flex;align-items:center;justify-content:space-between;}
+.ledger .ld-hd h4{font-size:14px;font-weight:700;}
+.ledger .ld-bd{padding:16px 22px;}
+.timeline{position:relative;padding-left:28px;}
+.timeline::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;background:var(--border);}
+.timeline .tl-item{position:relative;padding:12px 0 12px 24px;}
+.timeline .tl-item::before{content:'';position:absolute;left:-23px;top:18px;width:10px;height:10px;border-radius:50%;background:var(--brand);border:2.5px solid var(--bg-raised);box-shadow:0 0 0 2px var(--brand-light);}
+.timeline .tl-date{font-size:11px;color:var(--text-tertiary);font-weight:500;margin-bottom:2px;}
+.timeline .tl-content{font-size:13px;color:var(--text-primary);line-height:1.6;}
+.timeline .tl-meta{font-size:11px;color:var(--text-tertiary);margin-top:4px;display:flex;align-items:center;gap:8px;}
+
+/* ====================== EMPTY STATE ====================== */
+.empty{text-align:center;padding:60px 20px;color:var(--text-tertiary);}
+.empty .e-icon{font-size:52px;margin-bottom:14px;opacity:.5;}
+.empty p{font-size:14px;line-height:1.6;}
+
+/* ====================== MODAL ====================== */
+.modal-ov{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,23,42,.5);backdrop-filter:blur(4px);z-index:1000;display:none;align-items:center;justify-content:center;}
+.modal-ov.show{display:flex;}
+.modal{background:var(--bg-raised);border:1px solid var(--border);border-radius:var(--radius-xl);width:92%;max-width:560px;max-height:85vh;overflow-y:auto;box-shadow:var(--shadow-xl);}
+.modal-hd{padding:22px 24px 0;display:flex;align-items:center;justify-content:space-between;}
+.modal-hd h2{font-size:17px;font-weight:700;}
+.modal-x{background:none;border:none;font-size:22px;cursor:pointer;color:var(--text-tertiary);width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;}
+.modal-x:hover{color:var(--text-primary);background:var(--bg-sunken);}
+.modal-bd{padding:22px 24px;}
+.modal-ft{padding:16px 24px;border-top:1px solid var(--border-light);display:flex;justify-content:flex-end;gap:8px;}
+
+/* ====================== TOAST ====================== */
+.toast{position:fixed;top:20px;right:20px;z-index:2000;padding:12px 18px;border-radius:var(--radius);font-size:13px;font-weight:500;color:white;box-shadow:var(--shadow-lg);display:none;max-width:320px;}
+.toast.show{display:flex;align-items:center;gap:8px;}
+.toast.success{background:var(--green);}
+.toast.error{background:var(--red);}
+.toast.info{background:var(--brand);}
+
+/* ====================== FORM ====================== */
+.fg{margin-bottom:16px;}
+.fg label{display:block;font-size:13px;font-weight:600;color:var(--text-secondary);margin-bottom:6px;}
+.fg input,.fg textarea,.fg select{width:100%;padding:9px 14px;border:1.5px solid var(--border);border-radius:var(--radius);font-size:14px;color:var(--text-primary);background:var(--bg);transition:border-color .15s;}
+.fg input:focus,.fg textarea:focus,.fg select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-bg);}
+.fg input::placeholder,.fg textarea::placeholder{color:var(--text-tertiary);}
+.fg textarea{resize:vertical;min-height:80px;font-family:inherit;}
+
+/* Owner Selector — Tag + Search */
+.owner-sel{border:1.5px solid var(--border);border-radius:var(--radius);background:var(--bg);padding:6px 8px;min-height:38px;}
+.os-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px;}
+.os-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 10px;border-radius:6px;background:var(--brand-bg);color:var(--brand);font-size:12px;font-weight:500;}
+.os-tag .os-me{font-size:10px;background:var(--brand);color:white;padding:1px 5px;border-radius:3px;margin-left:2px;font-weight:600;}
+.os-tag-x{cursor:pointer;font-size:14px;line-height:1;opacity:.6;margin-left:2px;}
+.os-tag-x:hover{opacity:1;color:var(--red);}
+.os-input-wrap{position:relative;}
+.os-input{width:100%;border:none;outline:none;font-size:13px;padding:4px 0;background:transparent;color:var(--text-primary);}
+.os-input::placeholder{color:var(--text-tertiary);}
+.os-dropdown{display:none;position:absolute;top:calc(100% + 4px);left:-8px;right:-8px;background:var(--bg-raised);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-lg);max-height:180px;overflow-y:auto;z-index:10;}
+.os-dropdown.show{display:block;}
+.os-opt{display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:13px;cursor:pointer;transition:background .08s;}
+.os-opt:hover{background:var(--bg-sunken);}
+.os-opt.selected{color:var(--brand);}
+.os-check{width:16px;font-size:12px;color:var(--brand);flex-shrink:0;}
+
+/* File Upload */
+.file-upload{border:1.5px dashed var(--border);border-radius:var(--radius);padding:14px;text-align:center;cursor:pointer;color:var(--text-tertiary);font-size:13px;transition:all .15s;}
+.file-upload:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-bg);}
+.file-upload input{display:none;}
+.file-list{margin-top:8px;}
+.file-list .fl-item{display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--bg-sunken);border-radius:6px;margin-bottom:4px;font-size:12px;}
+.file-list .fl-item .fl-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.file-list .fl-item .fl-size{color:var(--text-tertiary);flex-shrink:0;}
+.file-list .fl-item .fl-del{color:var(--red);cursor:pointer;font-size:14px;flex-shrink:0;}
+.file-list .fl-item .fl-del:hover{opacity:.7;}
+.ledger-attach{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;}
+.ledger-attach a{font-size:11px;color:var(--brand);text-decoration:none;padding:2px 8px;background:var(--brand-bg);border-radius:4px;}
+.ledger-attach a:hover{text-decoration:underline;}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+
+/* ====================== MOBILE ====================== */
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:99;}
+.mobile-toggle{display:none;position:fixed;top:12px;left:12px;z-index:501;width:36px;height:36px;border-radius:9px;background:var(--bg-raised);border:1px solid var(--border);box-shadow:var(--shadow-sm);cursor:pointer;font-size:18px;align-items:center;justify-content:center;}
+
+@media(max-width:900px){
+  .mobile-toggle{display:flex;}
+  .sidebar{position:fixed;left:-280px;z-index:100;height:100vh;box-shadow:none;transition:left .25s var(--ease);}
+  .sidebar.open{left:0;box-shadow:var(--shadow-xl);}
+  .sidebar-overlay.show{display:block;}
+  .main-area{width:100%;}
+  .content{padding:16px;}
+  .fr{grid-template-columns:1fr;}
+  .dash-grid{grid-template-columns:1fr;}
+  .header{padding:0 16px;}
+  .metrics{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:480px){.metrics{grid-template-columns:1fr;}}
+@media print{.sidebar,.header,.modal-ov,.toast,.mobile-toggle{display:none!important;}}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+<button class="mobile-toggle" id="mobileToggle">☰</button>
+<div class="sidebar-overlay" id="sidebarOv"></div>
+
+<!-- LOGIN -->
+<div id="loginPage" class="login-page">
+  <div class="login-card">
+    <div class="logo"><div class="logo-icon">◎</div><div><div class="logo-text">OKR 平台</div><div class="logo-sub">目标与关键成果管理</div></div></div>
+    <h2>欢迎回来</h2>
+    <p class="sub">登录以继续使用</p>
+    <div class="fg"><label>用户名</label><input id="loginUser" placeholder="请输入用户名"></div>
+    <div class="fg"><label>密码</label><input id="loginPass" type="password" placeholder="请输入密码"></div>
+    <button class="btn-login" id="btnLogin">登 录</button>
+    <div class="login-err" id="loginErr"></div>
+    <div class="login-hint">💡 默认管理员账号：admin / admin123</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appPage" class="app-shell" style="display:none">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-hd">
+      <div class="sidebar-brand" id="sidebarBrand"><div class="icon">◎</div><span class="text">OKR 平台</span></div>
+      <button class="sidebar-toggle" id="sidebarToggle">◀</button>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">导航</div>
+        <div class="nav-item active" data-view="dashboard"><span class="ni-icon">📊</span><span class="ni-text">仪表盘</span></div>
+        <div class="nav-item" data-view="my-okr"><span class="ni-icon">🎯</span><span class="ni-text">我的 OKR</span></div>
+      </div>
+      <div class="nav-section" id="adminNav" style="display:none">
+        <div class="nav-section-title">管理</div>
+        <div class="nav-item" data-view="all-okr"><span class="ni-icon">📋</span><span class="ni-text">全部目标</span></div>
+        <div class="nav-item" data-view="users"><span class="ni-icon">👥</span><span class="ni-text">用户管理</span></div>
+      </div>
+    </nav>
+    <div class="sidebar-ft">
+      <div class="udrop">
+        <div class="user-card" id="userCard">
+          <div class="avatar" id="uAvatar"></div>
+          <div class="info"><div class="name" id="uName"></div><div class="role" id="uRole"></div></div>
+        </div>
+        <div class="udrop-menu" id="uMenu">
+          <button id="btnChangePwd">🔑 修改密码</button>
+          <button id="btnExport">📥 导出数据</button>
+          <button id="btnImport">📤 导入数据</button>
+          <div class="sep"></div>
+          <button id="btnLogout" class="danger">🚪 退出登录</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="header">
+      <div class="header-left"><div class="breadcrumb" id="breadcrumb"></div></div>
+      <div class="header-right" id="headerRight"></div>
+    </header>
+    <main class="content" id="content"></main>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-ov" id="modalOv">
+  <div class="modal">
+    <div class="modal-hd"><h2 id="mTitle"></h2><button class="modal-x" id="modalX">×</button></div>
+    <div class="modal-bd" id="mBody"></div>
+    <div class="modal-ft" id="mFoot"></div>
+  </div>
+</div>
+
+<input type="file" id="importFile" accept=".json" style="display:none">
+
+<script>
+/* ================================================================
+   OKR Management System — Logic
+   ================================================================ */
+
+var SK='okr_data_v3',UK='okr_users_v3',SESS='okr_session_v3';
+
+function hashPwd(p){var h=0;for(var i=0;i<p.length;i++)h=((h<<5)-h+p.charCodeAt(i))|0;return'h_'+Math.abs(h).toString(36)+'_'+p.length;}
+var DEF_ADMIN={username:'admin',password:hashPwd('admin123'),name:'管理员',role:'admin',department:'管理层'};
+
+function loadUsers(){try{var u=JSON.parse(localStorage.getItem(UK));if(!u||!u.length){u=[DEF_ADMIN];localStorage.setItem(UK,JSON.stringify(u));}return u;}catch(e){return[DEF_ADMIN];}}
+function saveUsers(){localStorage.setItem(UK,JSON.stringify(users));}
+function loadData(){try{return JSON.parse(localStorage.getItem(SK))||{objectives:[]};}catch(e){return{objectives:[]};}}
+function saveData(){localStorage.setItem(SK,JSON.stringify(data));}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+
+var users=loadUsers(),data=loadData(),currentUser=null;
+var view='dashboard',selectedO=null,selectedKR=null,selectedP=null;
+
+/* Toast */
+function toast(msg,type){
+  type=type||'info';
+  var el=document.getElementById('toast');
+  if(!el)return;
+  el.textContent=msg;el.className='toast '+type+' show';
+  clearTimeout(el._t);
+  el._t=setTimeout(function(){el.className='toast';},2500);
+}
+
+/* Auth */
+function doLogin(){
+  var u=document.getElementById('loginUser').value.trim(),p=document.getElementById('loginPass').value;
+  if(!u||!p){showErr('请输入用户名和密码');return;}
+  var user=null;
+  for(var i=0;i<users.length;i++){if(users[i].username===u&&users[i].password===hashPwd(p)){user=users[i];break;}}
+  if(!user){showErr('用户名或密码错误');return;}
+  currentUser=user;localStorage.setItem(SESS,JSON.stringify({username:user.username,ts:Date.now()}));
+  enterApp();
+}
+function doLogout(){currentUser=null;localStorage.removeItem(SESS);location.reload();}
+function tryAutoLogin(){try{var s=JSON.parse(localStorage.getItem(SESS));if(s&&s.username){for(var i=0;i<users.length;i++){if(users[i].username===s.username){currentUser=users[i];enterApp();return;}}}}catch(e){}}
+function enterApp(){
+  document.getElementById('loginPage').style.display='none';
+  document.getElementById('appPage').style.display='';
+  document.getElementById('uAvatar').textContent=(currentUser.name||currentUser.username).charAt(0);
+  document.getElementById('uName').textContent=currentUser.name||currentUser.username;
+  document.getElementById('uRole').textContent=isAdmin()?'管理员':'成员';
+  document.getElementById('adminNav').style.display=isAdmin()?'':'none';
+  view='dashboard';
+  render();
+}
+function showErr(m){var e=document.getElementById('loginErr');if(!e)return;e.textContent=m;setTimeout(function(){if(e.textContent===m)e.textContent='';},3000);}
+function isAdmin(){return currentUser&&currentUser.role==='admin';}
+function isOwner(o){
+  if(!currentUser)return false;
+  if(o.owner===currentUser.name||o.owner===currentUser.username)return true;
+  if(o.owners){for(var i=0;i<o.owners.length;i++){if(o.owners[i]===currentUser.name||o.owners[i]===currentUser.username)return true;}}
+  return false;
+}
+function getVisible(){
+  if(isAdmin())return data.objectives;
+  var r=[];
+  for(var i=0;i<data.objectives.length;i++){
+    var o=data.objectives[i];
+    if(isOwner(o)){r.push(o);continue;}
+    var ok=false;
+    for(var j=0;j<(o.krs||[]).length;j++){
+      var kr=o.krs[j];
+      if(isOwner(kr)){ok=true;break;}
+      for(var k=0;k<(kr.projects||[]).length;k++){if(isOwner(kr.projects[k])){ok=true;break;}}
+      if(ok)break;
+    }
+    if(ok)r.push(o);
+  }
+  return r;
+}
+
+/* Helpers */
+function esc(s){var d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+function stColor(s){if(s==='已完成')return'green';if(s==='进行中')return'blue';if(s==='已延期')return'red';return'gray';}
+function pgClr(p){return p>=80?'green':p>=50?'blue':p>=30?'amber':'red';}
+function calcOProg(o){if(!o.krs||!o.krs.length)return 0;var s=0;for(var i=0;i<o.krs.length;i++)s+=calcKRProg(o.krs[i]);return Math.round(s/o.krs.length);}
+function calcKRProg(kr){if(!kr.projects||!kr.projects.length)return kr.progress||0;var s=0;for(var i=0;i<kr.projects.length;i++)s+=(kr.projects[i].progress||0);return Math.round(s/kr.projects.length);}
+function daysUntil(d){if(!d)return Infinity;return Math.ceil((new Date(d)-new Date())/86400000);}
+function findO(id){for(var i=0;i<data.objectives.length;i++){if(data.objectives[i].id===id)return data.objectives[i];}return null;}
+function findKR(oId,kId){var o=findO(oId);if(!o||!o.krs)return null;for(var i=0;i<o.krs.length;i++){if(o.krs[i].id===kId)return o.krs[i];}return null;}
+function findP(oId,kId,pId){var kr=findKR(oId,kId);if(!kr||!kr.projects)return null;for(var i=0;i<kr.projects.length;i++){if(kr.projects[i].id===pId)return kr.projects[i];}return null;}
+function ownArr(o){var r=[],seen={};var arr=[o.owner].concat(o.owners||[]).filter(Boolean);for(var i=0;i<arr.length;i++){if(!seen[arr[i]]){seen[arr[i]]=1;r.push(arr[i]);}}return r;}
+
+/* Owner Selector — Tag + Search */
+var _osSelected=[];
+function ownerSelHTML(selected){
+  _osSelected=(selected||[]).slice();
+  var me=currentUser.name||currentUser.username;
+  if(_osSelected.indexOf(me)<0)_osSelected.push(me);
+  return '<div class="owner-sel" id="ownerSel">'+_osTagsHTML()+'<div class="os-input-wrap"><input class="os-input" id="osInput" placeholder="输入姓名搜索添加..." autocomplete="off"><div class="os-dropdown" id="osDropdown"></div></div></div>';
+}
+function _osTagsHTML(){
+  var h='<div class="os-tags" id="osTags">';
+  for(var i=0;i<_osSelected.length;i++){
+    var name=_osSelected[i];
+    var isMe=name===(currentUser.name||currentUser.username);
+    h+='<span class="os-tag">'+esc(name)+(isMe?'<span class="os-me">我</span>':'')+'<span class="os-tag-x" data-name="'+esc(name)+'">×</span></span>';
+  }
+  h+='</div>';return h;
+}
+function _osUpdateDisplay(){
+  var tags=document.getElementById('osTags');
+  if(tags)tags.outerHTML=_osTagsHTML();
+  _osFilterDropdown();
+}
+function _osFilterDropdown(){
+  var dd=document.getElementById('osDropdown');
+  if(!dd)return;
+  var q=(document.getElementById('osInput').value||'').toLowerCase();
+  var h='';
+  for(var i=0;i<users.length;i++){
+    var u=users[i];var name=u.name||u.username;
+    var isMe=u.username===currentUser.username;
+    if(isMe&&!isAdmin())continue;
+    var match=!q||name.toLowerCase().indexOf(q)>=0||(u.username||'').toLowerCase().indexOf(q)>=0;
+    if(!match)continue;
+    var sel=_osSelected.indexOf(name)>=0;
+    h+='<div class="os-opt'+(sel?' selected':'')+'" data-name="'+esc(name)+'"><span class="os-check">'+(sel?'✓':'')+'</span>'+esc(name)+(isMe?'<span class="os-me">我</span>':'')+'</div>';
+  }
+  if(!h)h='<div style="padding:10px;font-size:12px;color:var(--text-tertiary);text-align:center">无匹配结果</div>';
+  dd.innerHTML=h;
+  dd.classList.add('show');
+}
+function _osToggle(name){
+  var idx=_osSelected.indexOf(name);
+  if(idx>=0){_osSelected.splice(idx,1);}else{_osSelected.push(name);}
+  _osUpdateDisplay();
+}
+function _osRemoveTag(name){
+  var me=currentUser.name||currentUser.username;
+  if(name===me&&!isAdmin())return;
+  var idx=_osSelected.indexOf(name);
+  if(idx>=0)_osSelected.splice(idx,1);
+  _osUpdateDisplay();
+}
+function initOwnerSelEvents(){
+  var el=document.getElementById('ownerSel');
+  if(!el)return;
+  el.addEventListener('click',function(e){
+    var tagX=e.target.closest('.os-tag-x');
+    if(tagX){_osRemoveTag(tagX.getAttribute('data-name'));return;}
+    var opt=e.target.closest('.os-opt');
+    if(opt){_osToggle(opt.getAttribute('data-name'));return;}
+    var inp=document.getElementById('osInput');
+    if(inp)inp.focus();
+  });
+  var inp=document.getElementById('osInput');
+  if(inp){
+    inp.addEventListener('input',function(){_osFilterDropdown();});
+    inp.addEventListener('focus',function(){_osFilterDropdown();});
+  }
+  document.addEventListener('click',function(e){
+    if(!el.contains(e.target)){var dd=document.getElementById('osDropdown');if(dd)dd.classList.remove('show');}
+  });
+}
+function readOwnerSel(){return _osSelected.slice();}
+
+/* File helpers */
+var _pendingFiles=[];
+function fileUploadHTML(){
+  return '<div class="file-upload" id="fileDrop"><div>📎 点击或拖拽上传附件</div><input type="file" id="fileInput" multiple></div><div class="file-list" id="fileList"></div>';
+}
+function initFileUpload(){
+  _pendingFiles=[];
+  var drop=document.getElementById('fileDrop');
+  var input=document.getElementById('fileInput');
+  if(drop){
+    drop.addEventListener('click',function(){if(input)input.click();});
+    drop.addEventListener('dragover',function(e){e.preventDefault();drop.style.borderColor='var(--brand)';});
+    drop.addEventListener('dragleave',function(){drop.style.borderColor='';});
+    drop.addEventListener('drop',function(e){e.preventDefault();drop.style.borderColor='';addFiles(e.dataTransfer.files);});
+  }
+  if(input)input.addEventListener('change',function(e){addFiles(e.target.files);e.target.value='';});
+}
+function addFiles(fileList){
+  for(var i=0;i<fileList.length;i++){
+    (function(file){
+      var reader=new FileReader();
+      reader.onload=function(e){
+        _pendingFiles.push({name:file.name,size:file.size,type:file.type,data:e.target.result});
+        renderFileList();
+      };
+      reader.readAsDataURL(file);
+    })(fileList[i]);
+  }
+}
+function renderFileList(){
+  var el=document.getElementById('fileList');
+  if(!el)return;
+  if(!_pendingFiles.length){el.innerHTML='';return;}
+  var h='';
+  for(var i=0;i<_pendingFiles.length;i++){
+    var f=_pendingFiles[i];
+    var sz=f.size<1024?f.size+'B':f.size<1048576?Math.round(f.size/1024)+'KB':Math.round(f.size/1048576*10)/10+'MB';
+    h+='<div class="fl-item"><span class="fl-name">'+esc(f.name)+'</span><span class="fl-size">'+sz+'</span><span class="fl-del" data-fi="'+i+'">✕</span></div>';
+  }
+  el.innerHTML=h;
+  var btns=el.querySelectorAll('.fl-del');
+  for(var bi=0;bi<btns.length;bi++){
+    (function(btn){
+      btn.addEventListener('click',function(){
+        var idx=parseInt(btn.getAttribute('data-fi'));
+        _pendingFiles.splice(idx,1);
+        renderFileList();
+      });
+    })(btns[bi]);
+  }
+}
+function formatFileSize(s){
+  if(s<1024)return s+'B';
+  if(s<1048576)return Math.round(s/1024)+'KB';
+  return Math.round(s/1048576*10)/10+'MB';
+}
+
+/* Render */
+function render(){
+  try{renderSidebar();renderBreadcrumb();renderContent();renderHeaderRight();}catch(e){
+    console.error('Render error:',e);
+    var el=document.getElementById('content');
+    if(el)el.innerHTML='<div class="empty"><div class="e-icon">⚠️</div><p>渲染出错: '+esc(e.message)+'</p></div>';
+  }
+}
+
+function renderSidebar(){
+  var items=document.querySelectorAll('.nav-item[data-view]');
+  for(var i=0;i<items.length;i++){
+    var v=items[i].getAttribute('data-view');
+    var active=false;
+    if(v==='dashboard'&&(view==='dashboard'||view==='dashboard-filter'))active=true;
+    if(v==='my-okr'&&(view==='o-detail'||view==='kr-detail'||view==='p-detail'))active=true;
+    if(v==='all-okr'&&view==='all-okr')active=true;
+    if(v==='users'&&view==='users')active=true;
+    items[i].className='nav-item'+(active?' active':'');
+  }
+}
+
+function renderBreadcrumb(){
+  var bc=document.getElementById('breadcrumb');
+  if(!bc)return;
+  var h='<a data-nav="dashboard">🏠</a>';
+  if(view==='dashboard'){h+='<span class="sep">›</span><span class="cur">仪表盘</span>';}
+  else if(view==='my-okr'){h+='<span class="sep">›</span><span class="cur">我的 OKR</span>';}
+  else if(view==='all-okr'){h+='<span class="sep">›</span><span class="cur">全部目标</span>';}
+  else if(view==='dashboard-filter'){h+='<span class="sep">›</span><a data-nav="dashboard">仪表盘</a><span class="sep">›</span><span class="cur">'+esc(window._statusFilter||'筛选')+'</span>';}
+  else if(view==='users'){h+='<span class="sep">›</span><span class="cur">用户管理</span>';}
+  else{
+    var o=findO(selectedO);
+    if(o){
+      h+='<span class="sep">›</span><a data-nav="my-okr">我的 OKR</a>';
+      if(view==='o-detail'&&!selectedKR){h+='<span class="sep">›</span><span class="cur">'+esc(o.title)+'</span>';}
+      else{h+='<span class="sep">›</span><a data-nav="o-detail">'+esc(o.title)+'</a>';}
+      if(selectedKR){
+        var kr=findKR(selectedO,selectedKR);
+        if(kr){
+          if(view==='kr-detail'&&!selectedP){h+='<span class="sep">›</span><span class="cur">'+esc(kr.title)+'</span>';}
+          else{h+='<span class="sep">›</span><a data-nav="kr-detail">'+esc(kr.title)+'</a>';}
+        }
+      }
+      if(selectedP){
+        var p=findP(selectedO,selectedKR,selectedP);
+        if(p)h+='<span class="sep">›</span><span class="cur">'+esc(p.title)+'</span>';
+      }
+    }
+  }
+  bc.innerHTML=h;
+}
+
+function renderHeaderRight(){
+  var el=document.getElementById('headerRight');
+  if(!el)return;
+  var h='<button class="btn btn-p" data-action="addO">＋ 新建目标</button>';
+  if(view==='o-detail'||view==='kr-detail'||view==='p-detail'){
+    h='<button class="btn btn-ghost btn-sm" data-nav="my-okr">← 返回列表</button>'+h;
+  }
+  el.innerHTML=h;
+}
+
+function renderContent(){
+  var el=document.getElementById('content');
+  if(!el)return;
+  if(view==='dashboard'){renderDashboard(el);return;}
+  if(view==='dashboard-filter'){renderDashFilter(el);return;}
+  if(view==='my-okr'){renderMyOKR(el);return;}
+  if(view==='all-okr'){renderAllOKR(el);return;}
+  if(view==='users'){renderUsersView(el);return;}
+  var o=findO(selectedO);
+  if(!o||(!isAdmin()&&!isOwner(o))){view='my-okr';renderContent();return;}
+  if(view==='o-detail'){renderODetail(el,o);return;}
+  if(view==='kr-detail'){renderKRDetail(el,o);return;}
+  if(view==='p-detail'){renderPDetail(el,o);return;}
+}
+
+/* ============== DASHBOARD ============== */
+function renderDashboard(el){
+  var allOs=getVisible();
+  var total=allOs.length,tKR=0,tP=0,tLedger=0,completed=0,overdue=0,inProg=0;
+  var deadlines=[];
+  var sc={'未开始':0,'进行中':0,'已完成':0,'已延期':0};
+  for(var i=0;i<allOs.length;i++){
+    var o=allOs[i],st=o.status||(calcOProg(o)>=100?'已完成':'进行中');
+    sc[st]=(sc[st]||0)+1;
+    if(st==='已完成')completed++;else if(st==='已延期')overdue++;else if(st==='进行中')inProg++;
+    for(var j=0;j<(o.krs||[]).length;j++){
+      tKR++;
+      for(var k=0;k<(o.krs[j].projects||[]).length;k++){
+        var p=o.krs[j].projects[k];tP++;tLedger+=(p.ledger||[]).length;
+        if(p.deadline&&p.status!=='已完成')deadlines.push({title:p.title,oTitle:o.title,deadline:p.deadline,days:daysUntil(p.deadline)});
+      }
+    }
+  }
+  deadlines.sort(function(a,b){return a.days-b.days;});
+  var upcoming=[],overdueL=[];
+  for(var i=0;i<deadlines.length;i++){if(deadlines[i].days<0)overdueL.push(deadlines[i]);else if(deadlines[i].days<=14)upcoming.push(deadlines[i]);}
+  var maxC=Math.max(sc['未开始'],sc['进行中'],sc['已完成'],sc['已延期'],1);
+  var cc={'未开始':'var(--text-tertiary)','进行中':'var(--brand)','已完成':'var(--green)','已延期':'var(--red)'};
+
+  var h='<div class="dash-greeting"><h1>👋 '+esc(currentUser.name||currentUser.username)+'，欢迎回来</h1><p>'+new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric',weekday:'long'})+'</p></div>';
+
+  // Metrics
+  h+='<div class="metrics">'
+    +'<div class="metric m-brand" data-dash-nav="'+(isAdmin()?'all-okr':'my-okr')+'"><div class="m-icon">🎯</div><div class="m-label">总目标</div><div class="m-value">'+total+'</div><div class="m-sub">'+tKR+' KR · '+tP+' 项目</div></div>'
+    +'<div class="metric m-green" data-dash-filter="已完成"><div class="m-icon">✅</div><div class="m-label">已完成</div><div class="m-value">'+completed+'</div><div class="m-sub">'+(total?Math.round(completed/total*100):0)+'% 完成率</div></div>'
+    +'<div class="metric m-blue" data-dash-filter="进行中"><div class="m-icon">🚀</div><div class="m-label">进行中</div><div class="m-value">'+inProg+'</div><div class="m-sub">正在推进</div></div>'
+    +'<div class="metric m-red" data-dash-filter="已延期"><div class="m-icon">⚠️</div><div class="m-label">已延期</div><div class="m-value">'+overdue+'</div><div class="m-sub">'+overdueL.length+' 项目逾期</div></div>'
+    +'<div class="metric m-amber" data-dash-nav="ledger"><div class="m-icon">📝</div><div class="m-label">台账记录</div><div class="m-value">'+tLedger+'</div><div class="m-sub">累计记录</div></div>'
+    +'</div>';
+
+  // Charts & Progress
+  h+='<div class="dash-grid">';
+
+  // Status chart
+  h+='<div class="dash-card"><div class="dc-hd"><h3>📊 状态分布</h3></div><div class="dc-bd"><div class="chart-bars">';
+  var sts=['未开始','进行中','已完成','已延期'];
+  for(var i=0;i<sts.length;i++){
+    h+='<div class="cb"><div class="cb-val">'+sc[sts[i]]+'</div><div class="cb-bar" style="height:'+Math.max(sc[sts[i]]/maxC*80,6)+'px;background:'+cc[sts[i]]+'"></div><div class="cb-label">'+sts[i]+'</div></div>';
+  }
+  h+='</div></div></div>';
+
+  // Progress
+  h+='<div class="dash-card"><div class="dc-hd"><h3>📈 目标进度</h3></div><div class="dc-bd"><div class="prog-list">';
+  var showOs=allOs.slice(0,5);
+  for(var i=0;i<showOs.length;i++){
+    var prog=calcOProg(showOs[i]);
+    h+='<div class="pl-item"><span class="pl-title">'+esc(showOs[i].title)+'</span><div class="pl-bar"><div class="pg"><div class="pg-fill '+pgClr(prog)+'" style="width:'+prog+'%"></div></div></div><span class="pl-pct" style="color:var(--'+(prog>=80?'green':prog>=50?'brand':'amber')+')">'+prog+'%</span></div>';
+  }
+  if(!showOs.length)h+='<div class="empty" style="padding:20px"><p>暂无数据</p></div>';
+  h+='</div></div></div>';
+
+  // Deadlines
+  if(overdueL.length||upcoming.length){
+    h+='<div class="dash-grid">';
+    if(overdueL.length){
+      h+='<div class="dash-card"><div class="dc-hd"><h3>🔴 逾期项目</h3><span class="badge badge-red">'+overdueL.length+'</span></div><div class="dc-bd">';
+      for(var i=0;i<Math.min(overdueL.length,5);i++){
+        h+='<div class="dl-item"><span class="dl-tag badge-red">逾期 '+Math.abs(overdueL[i].days)+' 天</span><span class="dl-title">'+esc(overdueL[i].title)+'</span><span class="dl-date">'+esc(overdueL[i].deadline)+'</span></div>';
+      }
+      h+='</div></div>';
+    }
+    if(upcoming.length){
+      h+='<div class="dash-card"><div class="dc-hd"><h3>🟡 即将到期</h3><span class="badge badge-amber">'+upcoming.length+'</span></div><div class="dc-bd">';
+      for(var i=0;i<Math.min(upcoming.length,5);i++){
+        h+='<div class="dl-item"><span class="dl-tag badge-amber">'+(upcoming[i].days===0?'今天':upcoming[i].days+'天')+'</span><span class="dl-title">'+esc(upcoming[i].title)+'</span><span class="dl-date">'+esc(upcoming[i].deadline)+'</span></div>';
+      }
+      h+='</div></div>';
+    }
+    h+='</div>';
+  }
+
+  // Table
+  if(allOs.length){
+    h+='<div class="dash-full"><div class="dc-hd"><h3>📋 目标概览</h3><span style="font-size:12px;color:var(--text-tertiary)">'+total+' 个</span></div><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>目标</th><th>负责人</th><th>KR</th><th>进度</th><th>状态</th><th>周期</th></tr></thead><tbody>';
+    for(var i=0;i<allOs.length;i++){
+      var o=allOs[i],prog=calcOProg(o),st=o.status||(prog>=100?'已完成':'进行中');
+      h+='<tr data-oid="'+o.id+'"><td><strong>'+esc(o.title)+'</strong></td><td>'+esc(ownArr(o).join('、')||'-')+'</td><td>'+(o.krs||[]).length+'</td><td><div style="display:flex;align-items:center;gap:8px"><div class="pg" style="width:60px"><div class="pg-fill '+pgClr(prog)+'" style="width:'+prog+'%"></div></div><span style="font-size:12px;font-weight:600">'+prog+'%</span></div></td><td><span class="badge badge-'+stColor(st)+'">'+st+'</span></td><td style="font-size:12px;color:var(--text-tertiary)">'+esc(o.quarter||'-')+'</td></tr>';
+    }
+    h+='</tbody></table></div></div>';
+  }
+  el.innerHTML=h;
+}
+
+/* ============== MY OKR / ALL OKR LIST ============== */
+function renderDashFilter(el){
+  var st=window._statusFilter||'';
+  var os=getVisible().filter(function(o){return(o.status||(calcOProg(o)>=100?'已完成':'进行中'))===st;});
+  var h='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px"><h2 style="font-size:18px;font-weight:700">'+esc(st)+' 目标</h2><button class="btn btn-ghost btn-sm" data-nav="dashboard">← 返回仪表盘</button></div>';
+  if(!os.length){h+='<div class="empty"><div class="e-icon">📋</div><p>暂无'+esc(st)+'的目标</p></div>';el.innerHTML=h;return;}
+  for(var i=0;i<os.length;i++){
+    var o=os[i],prog=calcOProg(o),ost=o.status||(prog>=100?'已完成':'进行中');
+    h+='<div class="card" style="margin-bottom:12px;cursor:pointer" data-nav="o-detail" data-oid="'+o.id+'"><div class="card-hd"><div><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span class="badge badge-brand" style="font-size:10px">O</span><span style="font-size:16px;font-weight:700">'+esc(o.title)+'</span><span class="badge badge-'+stColor(ost)+'">'+ost+'</span></div><div style="font-size:12px;color:var(--text-tertiary);display:flex;gap:16px"><span>👤 '+esc(ownArr(o).join('、')||'未分配')+'</span>'+(o.quarter?'<span>📅 '+esc(o.quarter)+'</span>':'')+'<span>'+(o.krs||[]).length+' KR</span></div></div><div style="text-align:right"><div style="font-size:20px;font-weight:800;color:var(--'+(prog>=80?'green':prog>=50?'brand':'amber')+')">'+prog+'%</div><div class="pg pg-lg" style="width:100px;margin-top:4px"><div class="pg-fill '+pgClr(prog)+'" style="width:'+prog+'%"></div></div></div></div></div>';
+  }
+  el.innerHTML=h;
+}
+function renderMyOKR(el){renderOKRList(el,getVisible());}
+function renderAllOKR(el){
+  if(!isAdmin()){view='my-okr';renderContent();return;}
+  var deptFilter=window._deptFilter||'';
+  window._deptFilter='';
+  var os=data.objectives;
+  if(deptFilter){os=os.filter(function(o){return(o.department||'未分组')===deptFilter;});}
+  // Group by department
+  var groups={};
+  for(var i=0;i<os.length;i++){
+    var dept=os[i].department||'未分组';
+    if(!groups[dept])groups[dept]=[];
+    groups[dept].push(os[i]);
+  }
+  var depts=Object.keys(groups).sort();
+  var h='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px"><h2 style="font-size:18px;font-weight:700">'+(deptFilter?'🏢 '+esc(deptFilter):'全部目标')+'</h2><div style="display:flex;gap:8px">'+(deptFilter?'<button class="btn btn-ghost btn-sm" data-action="clearDeptFilter">← 全部部门</button>':'')+'<button class="btn btn-p" data-action="addO">＋ 新建目标</button></div></div>';
+  if(!os.length){h+='<div class="empty"><div class="e-icon">🎯</div><p>暂无目标</p></div>';el.innerHTML=h;return;}
+  if(!deptFilter&&depts.length>1){
+    // Show department groups
+    for(var d=0;d<depts.length;d++){
+      var dept=depts[d],dos=groups[dept];
+      var totalP=0;
+      for(var i=0;i<dos.length;i++)totalP+=calcOProg(dos[i]);
+      var avgP=dos.length?Math.round(totalP/dos.length):0;
+      h+='<div class="card" style="margin-bottom:12px;cursor:pointer" data-action="deptGroup" data-dept="'+esc(dept)+'"><div class="card-hd"><div><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><span style="font-size:18px">🏢</span><span style="font-size:16px;font-weight:700">'+esc(dept)+'</span><span class="badge badge-brand">'+dos.length+' 个目标</span></div><div style="font-size:12px;color:var(--text-tertiary)">平均进度 '+avgP+'%</div></div><div style="text-align:right"><div style="font-size:20px;font-weight:800;color:var(--'+(avgP>=80?'green':avgP>=50?'brand':'amber')+')">'+avgP+'%</div><div class="pg pg-lg" style="width:100px;margin-top:4px"><div class="pg-fill '+pgClr(avgP)+'" style="width:'+avgP+'%"></div></div></div></div></div>';
+    }
+    el.innerHTML=h;return;
+  }
+  // Flat list
+  renderOKRList(el,os);
+}
+function renderOKRList(el,os){
+  var h='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px"><h2 style="font-size:18px;font-weight:700">'+(view==='all-okr'?'全部目标':'我的 OKR')+'</h2><button class="btn btn-p" data-action="addO">＋ 新建目标</button></div>';
+  if(!os.length){h+='<div class="empty"><div class="e-icon">🎯</div><p>暂无目标，点击右上角创建</p></div>';el.innerHTML=h;return;}
+  for(var i=0;i<os.length;i++){
+    var o=os[i],prog=calcOProg(o),st=o.status||(prog>=100?'已完成':'进行中');
+    h+='<div class="card" style="margin-bottom:12px;cursor:pointer" data-nav="o-detail" data-oid="'+o.id+'"><div class="card-hd"><div><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span class="badge badge-brand" style="font-size:10px">O</span><span style="font-size:16px;font-weight:700">'+esc(o.title)+'</span><span class="badge badge-'+stColor(st)+'">'+st+'</span></div><div style="font-size:12px;color:var(--text-tertiary);display:flex;gap:16px"><span>👤 '+esc(ownArr(o).join('、')||'未分配')+'</span>'+(o.quarter?'<span>📅 '+esc(o.quarter)+'</span>':'')+'<span>'+(o.krs||[]).length+' KR</span></div></div><div style="text-align:right"><div style="font-size:20px;font-weight:800;color:var(--'+(prog>=80?'green':prog>=50?'brand':'amber')+')">'+prog+'%</div><div class="pg pg-lg" style="width:100px;margin-top:4px"><div class="pg-fill '+pgClr(prog)+'" style="width:'+prog+'%"></div></div></div></div></div>';
+  }
+  el.innerHTML=h;
+}
+
+/* ============== O DETAIL ============== */
+function renderODetail(el,o){
+  var prog=calcOProg(o),st=o.status||(prog>=100?'已完成':'进行中');
+  var canEdit=isAdmin()||isOwner(o);
+  var h='<div class="okr-header"><div class="oh-row"><div class="oh-title"><span class="tag">O</span><h2>'+esc(o.title)+'</h2><span class="badge badge-'+stColor(st)+'">'+st+'</span></div>';
+  if(canEdit)h+='<div style="display:flex;gap:6px"><button class="btn btn-ghost btn-sm" data-action="editO" data-id="'+o.id+'">✏️ 编辑</button><button class="btn btn-p btn-sm" data-action="addKR" data-id="'+o.id+'">+ KR</button><button class="btn btn-danger btn-sm" data-action="deleteO" data-id="'+o.id+'">删除</button></div>';
+  h+='</div><div class="oh-meta"><span>👤 '+esc(ownArr(o).join('、')||'未分配')+'</span>'+(o.department?'<span>🏢 '+esc(o.department)+'</span>':'')+(o.quarter?'<span>📅 '+esc(o.quarter)+'</span>':'')+'<span>'+(o.krs||[]).length+' KR</span></div>';
+  if(o.description)h+='<div class="oh-desc">'+esc(o.description)+'</div>';
+  h+='<div class="oh-progress"><span style="font-size:13px;color:var(--text-tertiary)">整体进度</span><div class="pg pg-lg"><div class="pg-fill '+pgClr(prog)+'" style="width:'+prog+'%"></div></div><span class="pct" style="color:var(--'+(prog>=80?'green':prog>=50?'brand':'amber')+')">'+prog+'%</span></div></div>';
+
+  if((o.krs||[]).length)h+='<h3 style="font-size:14px;color:var(--text-tertiary);margin-bottom:14px;font-weight:600">关键结果 · '+o.krs.length+' 项</h3>';
+  for(var i=0;i<(o.krs||[]).length;i++){
+    var kr=o.krs[i],kp=calcKRProg(kr),ks=kr.status||(kp>=100?'已完成':'进行中');
+    h+='<div class="kr-card" data-nav="kr-detail" data-kr="'+kr.id+'"><div class="kr-top"><div class="left"><span class="kr-tag">KR</span><h4>'+esc(kr.title)+'</h4><span class="badge badge-'+stColor(ks)+'">'+ks+'</span></div><div class="right">'
+      +(kr.owner?'<span style="font-size:12px;color:var(--text-tertiary)">'+esc(kr.owner)+'</span>':'')
+      +'<div class="pg"><div class="pg-fill '+pgClr(kp)+'" style="width:'+kp+'%"></div></div><span class="pct" style="color:var(--'+(kp>=80?'green':'amber')+')">'+kp+'%</span><span style="color:var(--text-tertiary)">›</span></div></div>'
+      +'<div class="kr-info">'+(kr.target?'<span>🎯 目标: <strong>'+esc(kr.target)+'</strong> ｜ 当前: <strong>'+esc(kr.current||'0')+'</strong></span>':'')+'<span>'+(kr.projects||[]).length+' 项目</span></div></div>';
+  }
+  if(!(o.krs||[]).length)h+='<div class="empty"><div class="e-icon">📌</div><p>暂无关键结果</p><button class="btn btn-p" data-action="addKR" data-id="'+o.id+'">+ 添加 KR</button></div>';
+  el.innerHTML=h;
+}
+
+/* ============== KR DETAIL ============== */
+function renderKRDetail(el,o){
+  var kr=findKR(selectedO,selectedKR);
+  if(!kr){view='o-detail';renderContent();return;}
+  var kp=calcKRProg(kr),ks=kr.status||(kp>=100?'已完成':'进行中');
+  var canEdit=isAdmin()||isOwner(o)||isOwner(kr);
+  var h='<div class="card" style="margin-bottom:16px;border-left:3px solid var(--green)"><div class="card-hd"><div style="flex:1"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap"><span class="badge badge-green" style="font-size:10px">KR</span><h3 style="font-size:17px;font-weight:700">'+esc(kr.title)+'</h3><span class="badge badge-'+stColor(ks)+'">'+ks+'</span></div>'
+    +(kr.description?'<p style="font-size:13px;color:var(--text-secondary);margin-bottom:8px">'+esc(kr.description)+'</p>':'')
+    +(kr.target?'<div style="font-size:13px;color:var(--text-tertiary)">🎯 目标: <strong>'+esc(kr.target)+'</strong> ｜ 当前: <strong>'+esc(kr.current||'0')+'</strong></div>':'')+'</div>'
+    +'<div style="display:flex;align-items:center;gap:12px;flex-shrink:0">'
+    +(kr.owner?'<span style="font-size:12px;color:var(--text-tertiary)">'+esc(kr.owner)+'</span>':'')
+    +'<div class="pg" style="width:100px"><div class="pg-fill '+pgClr(kp)+'" style="width:'+kp+'%"></div></div><span style="font-size:16px;font-weight:800;color:var(--'+(kp>=80?'green':'amber')+')">'+kp+'%</span></div></div></div>';
+  if(canEdit)h+='<div style="display:flex;gap:6px;margin-bottom:16px"><button class="btn btn-ghost btn-sm" data-action="editKR" data-o="'+o.id+'" data-kr="'+kr.id+'">✏️ 编辑</button><button class="btn btn-p btn-sm" data-action="addP" data-o="'+o.id+'" data-kr="'+kr.id+'">+ 项目</button><button class="btn btn-danger btn-sm" data-action="deleteKR" data-o="'+o.id+'" data-kr="'+kr.id+'">删除</button></div>';
+
+  h+='<h3 style="font-size:14px;color:var(--text-tertiary);margin-bottom:14px;font-weight:600">项目 · '+(kr.projects||[]).length+' 项</h3>';
+  for(var i=0;i<(kr.projects||[]).length;i++){
+    var p=kr.projects[i],pp=p.progress||0,ps=p.status||(pp>=100?'已完成':'进行中');
+    var od=p.deadline&&daysUntil(p.deadline)<0&&ps!=='已完成';
+    h+='<div class="p-card'+(od?' overdue':'')+'" data-nav="p-detail" data-p="'+p.id+'"><div class="pc-left"><span class="pc-tag">P</span><span class="pc-title">'+esc(p.title)+'</span><span class="badge badge-'+stColor(ps)+'">'+ps+'</span>'+(od?'<span class="badge badge-red">逾期</span>':'')+'</div><div class="pc-right">'
+      +(p.owner?'<span>'+esc(p.owner)+'</span>':'')
+      +(p.deadline?'<span style="'+(od?'color:var(--red);font-weight:600':'')+'">⏰ '+esc(p.deadline)+'</span>':'')
+      +'<span>📖 '+(p.ledger||[]).length+'</span><div class="pg"><div class="pg-fill '+pgClr(pp)+'" style="width:'+pp+'%"></div></div><span style="font-weight:700">'+pp+'%</span><span style="color:var(--text-tertiary)">›</span></div></div>';
+  }
+  if(!(kr.projects||[]).length)h+='<div class="empty" style="padding:40px"><div class="e-icon">📋</div><p>暂无项目</p><button class="btn btn-p" data-action="addP" data-o="'+o.id+'" data-kr="'+kr.id+'">+ 添加项目</button></div>';
+  el.innerHTML=h;
+}
+
+/* ============== P DETAIL ============== */
+function renderPDetail(el,o){
+  var kr=findKR(selectedO,selectedKR),p=findP(selectedO,selectedKR,selectedP);
+  if(!p){view='kr-detail';renderContent();return;}
+  var pp=p.progress||0,ps=p.status||(pp>=100?'已完成':'进行中');
+  var ledger=[].concat(p.ledger||[]).sort(function(a,b){return(b.date||'').localeCompare(a.date||'');});
+  var od=p.deadline&&daysUntil(p.deadline)<0&&ps!=='已完成';
+  var canEdit=isAdmin()||isOwner(o)||isOwner(p);
+
+  var h='<div class="card" style="margin-bottom:16px;border-left:3px solid var(--amber)"><div class="card-hd"><div style="flex:1"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap"><span class="badge badge-amber" style="font-size:10px">P</span><h3 style="font-size:17px;font-weight:700">'+esc(p.title)+'</h3><span class="badge badge-'+stColor(ps)+'">'+ps+'</span>'+(od?'<span class="badge badge-red">⚠️ 逾期 '+Math.abs(daysUntil(p.deadline))+' 天</span>':'')+'</div>'
+    +(p.description?'<p style="font-size:13px;color:var(--text-secondary)">'+esc(p.description)+'</p>':'')+'</div>'
+    +'<div style="display:flex;align-items:center;gap:12px;flex-shrink:0">'
+    +(p.owner?'<span style="font-size:12px;color:var(--text-tertiary)">'+esc(p.owner)+'</span>':'')
+    +(p.deadline?'<span style="font-size:12px;color:var('+(od?'--red':'--text-tertiary')+')">⏰ '+esc(p.deadline)+'</span>':'')
+    +'<div class="pg" style="width:100px"><div class="pg-fill '+pgClr(pp)+'" style="width:'+pp+'%"></div></div><span style="font-size:16px;font-weight:800">'+pp+'%</span></div></div></div>';
+  if(canEdit)h+='<div style="display:flex;gap:6px;margin-bottom:16px"><button class="btn btn-ghost btn-sm" data-action="editP" data-o="'+o.id+'" data-kr="'+kr.id+'" data-p="'+p.id+'">✏️ 编辑</button><button class="btn btn-danger btn-sm" data-action="deleteP" data-o="'+o.id+'" data-kr="'+kr.id+'" data-p="'+p.id+'">删除</button></div>';
+
+  h+='<div class="ledger"><div class="ld-hd"><h4>📖 台账 ('+ledger.length+')</h4><button class="btn btn-p btn-sm" data-action="addLedger" data-o="'+o.id+'" data-kr="'+kr.id+'" data-p="'+p.id+'">+ 记录</button></div><div class="ld-bd">';
+  if(ledger.length){
+    h+='<div class="timeline">';
+    for(var i=0;i<ledger.length;i++){
+      var l=ledger[i];
+      h+='<div class="tl-item"><div class="tl-date">'+esc(l.date)+'</div><div class="tl-content">'+esc(l.content)+'</div>';
+      if(l.attachments&&l.attachments.length){
+        h+='<div class="ledger-attach">';
+        for(var ai=0;ai<l.attachments.length;ai++){
+          var att=l.attachments[ai];
+          h+='<a href="'+att.data+'" download="'+esc(att.name)+'" title="'+esc(att.name)+' ('+formatFileSize(att.size)+')">📎 '+esc(att.name)+'</a>';
+        }
+        h+='</div>';
+      }
+      h+='<div class="tl-meta"><span>✍️ '+esc(l.author)+'</span>'+(l.attachments&&l.attachments.length?'<span>📎 '+l.attachments.length+' 个附件</span>':'')+' ';
+      if(isAdmin()||l.author===currentUser.name)h+='<a style="color:var(--red);cursor:pointer" data-action="deleteLedger" data-o="'+o.id+'" data-kr="'+kr.id+'" data-p="'+p.id+'" data-l="'+l.id+'">删除</a>';
+      h+='</div></div>';
+    }
+    h+='</div>';
+  }else{h+='<div class="empty" style="padding:30px"><div class="e-icon">📝</div><p>暂无记录</p><button class="btn btn-p btn-sm" data-action="addLedger" data-o="'+o.id+'" data-kr="'+kr.id+'" data-p="'+p.id+'">+ 添加</button></div>';}
+  h+='</div></div>';
+  el.innerHTML=h;
+}
+
+/* ============== USERS ============== */
+function renderUsersView(el){
+  if(!isAdmin())return;
+  var h='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px"><h2 style="font-size:18px;font-weight:700">👥 用户管理</h2><button class="btn btn-p" data-action="addUser">+ 添加用户</button></div>'
+    +'<div class="dash-full"><table class="tbl"><thead><tr><th>用户名</th><th>姓名</th><th>部门</th><th>角色</th><th>操作</th></tr></thead><tbody>';
+  for(var i=0;i<users.length;i++){
+    var u=users[i];
+    h+='<tr style="cursor:default"><td><strong>'+esc(u.username)+'</strong></td><td>'+esc(u.name)+'</td><td>'+esc(u.department||'-')+'</td><td><span class="badge '+(u.role==='admin'?'badge-red':'badge-blue')+'">'+(u.role==='admin'?'管理员':'成员')+'</span></td><td>';
+    if(u.username!=='admin'){
+      h+='<button class="btn btn-ghost btn-sm" data-action="editUser" data-user="'+u.username+'">✏️</button> <button class="btn btn-ghost btn-sm" data-action="resetPwd" data-user="'+u.username+'">🔑</button> <button class="btn btn-danger btn-sm" data-action="deleteUser" data-user="'+u.username+'">🗑️</button>';
+    }else{h+='<span style="font-size:11px;color:var(--text-tertiary)">内置</span>';}
+    h+='</td></tr>';
+  }
+  h+='</tbody></table></div>';
+  el.innerHTML=h;
+}
+
+function getDepts(){var seen={},r=[];for(var i=0;i<users.length;i++){var d=users[i].department||'';if(d&&!seen[d]){seen[d]=1;r.push(d);}}for(var j=0;j<data.objectives.length;j++){var od=data.objectives[j].department||'';if(od&&!seen[od]){seen[od]=1;r.push(od);}}return r;}
+function deptSelectHTML(current){
+  var depts=getDepts();
+  var h='<select id="f_odept"><option value="">-- 选择部门 --</option>';
+  for(var i=0;i<depts.length;i++){
+    var sel=depts[i]===current?' selected':'';
+    h+='<option value="'+esc(depts[i])+'"'+sel+'>'+esc(depts[i])+'</option>';
+  }
+  h+='<option value="__custom__">✏️ 自定义输入...</option></select>';
+  h+='<input id="f_odept_custom" placeholder="输入部门名称" style="display:none;margin-top:6px">';
+  return h;
+}
+function initDeptSelect(){
+  var sel=document.getElementById('f_odept');
+  var cus=document.getElementById('f_odept_custom');
+  if(!sel)return;
+  sel.addEventListener('change',function(){
+    if(sel.value==='__custom__'){cus.style.display='';cus.focus();}else{cus.style.display='none';}
+  });
+}
+function readDeptVal(){
+  var sel=document.getElementById('f_odept');
+  var cus=document.getElementById('f_odept_custom');
+  if(sel&&sel.value==='__custom__')return(cus&&cus.value||'').trim();
+  return(sel&&sel.value||'').trim();
+}
+/* ============== MODAL & ACTIONS ============== */
+function openModal(t,b,f){document.getElementById('mTitle').textContent=t;document.getElementById('mBody').innerHTML=b;document.getElementById('mFoot').innerHTML=f;document.getElementById('modalOv').className='modal-ov show';}
+function closeModal(){document.getElementById('modalOv').className='modal-ov';}
+
+function selectO(id){
+  var o=findO(id);
+  if(!o){toast('目标不存在','error');return;}
+  if(!isAdmin()&&!isOwner(o)){toast('无权访问','error');return;}
+  selectedO=id;selectedKR=null;selectedP=null;view='o-detail';render();closeSidebar();
+}
+
+/* O */
+function showAddO(){
+  var me=currentUser.name||currentUser.username;
+  openModal('新建目标','<div class="fg"><label>目标名称 *</label><input id="f_ot" placeholder="例如：提升客户满意度"></div><div class="fg"><label>描述</label><textarea id="f_od" placeholder="描述目标背景和意义..."></textarea></div><div class="fg"><label>负责人与协作人</label>'+ownerSelHTML([me])+'</div><div class="fr"><div class="fg"><label>部门</label>'+deptSelectHTML('')+'</div><div class="fg"><label>周期</label><input id="f_oq" placeholder="2026-Q3"></div></div><div class="fg"><label>状态</label><select id="f_os"><option>未开始</option><option selected>进行中</option><option>已完成</option><option>已延期</option></select></div>','<button class="btn btn-ghost" data-action="closeModal">取消</button><button class="btn btn-p" data-action="saveO">创建</button>');
+  setTimeout(function(){initOwnerSelEvents();initDeptSelect();var f=document.getElementById('f_ot');if(f)f.focus();},100);
+}
+function saveO(){
+  var t=document.getElementById('f_ot').value.trim();if(!t){toast('请输入目标名称','error');return;}
+  var owners=readOwnerSel();if(!owners.length){toast('请至少选择一位负责人','error');return;}
+  data.objectives.push({id:uid(),title:t,owner:owners[0]||'',owners:owners,description:document.getElementById('f_od').value.trim(),department:readDeptVal(),quarter:document.getElementById('f_oq').value.trim(),status:document.getElementById('f_os').value,krs:[]});
+  selectedO=data.objectives[data.objectives.length-1].id;view='o-detail';saveData();closeModal();render();toast('创建成功','success');
+}
+function showEditO(id){
+  var o=findO(id);if(!o)return;
+  var curOwners=(o.owners||[o.owner]).filter(Boolean);
+  openModal('编辑目标','<div class="fg"><label>目标名称 *</label><input id="f_ot" value="'+esc(o.title)+'"></div><div class="fg"><label>描述</label><textarea id="f_od">'+esc(o.description||'')+'</textarea></div><div class="fg"><label>负责人与协作人</label>'+ownerSelHTML(curOwners)+'</div><div class="fr"><div class="fg"><label>部门</label>'+deptSelectHTML(o.department||'')+'</div><div class="fg"><label>周期</label><input id="f_oq" value="'+esc(o.quarter||'')+'"></div></div><div class="fg"><label>状态</label><select id="f_os"><option'+(o.status==='未开始'?' selected':'')+'>未开始</option><option'+(o.status==='进行中'?' selected':'')+'>进行中</option><option'+(o.status==='已完成'?' selected':'')+'>已完成</option><option'+(o.status==='已延期'?' selected':'')+'>已延期</option></select></div>','<button class="btn btn-ghost" data-action="closeModal">取消</button><button class="btn btn-p" data-action="updateO" data-id="'+id+'">保存</button>');
+  setTimeout(function(){initOwnerSelEvents();initDeptSelect();},100);
+}
+function updateO(id){
+  var o=findO(id);if(!o)return;
+  o.title=document.getElementById('f_ot').value.trim()||o.title;o.description=document.getElementById('f_od').value.trim();
+  var owners=readOwnerSel();if(owners.length){o.owners=owners;o.owner=owners[0];}
+  o.department=readDeptVal();o.quarter=document.getElementById('f_oq').value.trim();o.status=document.getElementById('f_os').value;
+  saveData();closeModal();render();toast('保存成功','success');
+}
+function deleteO(id){
+  var o=findO(id);if(!o)return;if(!isAdmin()&&!isOwner(o)){toast('无权操作','error');return;}
+  if(!confirm('确定删除「'+o.title+'」？'))return;
+  data.objectives=data.objectives.filter(function(x){return x.id!==id;});
+  if(selectedO===id){selectedO=null;view='my-okr';}
+  saveData();render();toast('已删除','info');
+}
+
+/* KR */
+function showAddKR(oId){
+  var me=currentUser.name||currentUser.username;
+  openModal('添加关键结果','<div class="fg"><label>KR 名称 *</label><input id="f_kt" placeholder="例如：NPS 提升至 60"></div><div class="fg"><label>描述</label><textarea id="f_kd"></textarea></div><div class="fg"><label>负责人</label>'+ownerSelHTML([me])+'</div><div class="fr"><div class="fg"><label>状态</label><select id="f_ks"><option>未开始</option><option selected>进行中</option><option>已完成</option><option>已延期</option></select></div><div class="fg"><label>目标值</label><input id="f_ktgt" placeholder="60"></div></div><div class="fg"><label>当前值</label><input id="f_kcur" placeholder="45"></div>','<button class="btn btn-ghost" data-action="closeModal">取消</button><button class="btn btn-p" data-action="saveKR" data-o="'+oId+'">创建</button>');
+  setTimeout(function(){initOwnerSelEvents();var f=document.getElementById('f_kt');if(f)f.focus();},100);
+}
+function saveKR(oId){
+  var t=document.getElementById('f_kt').value.trim();if(!t){toast('请输入KR名称','error');return;}
+  var o=findO(oId);if(!o)return;
+  var owners=readOwnerSel();
+  o.krs.push({id:uid(),title:t,description:document.getElementById('f_kd').value.trim(),owner:owners[0]||'',owners:owners,status:document.getElementById('f_ks').value,target:document.getElementById('f_ktgt').value.trim(),current:document.getElementById('f_kcur').value.trim(),projects:[]});
+  selectedKR=o.krs[o.krs.length-1].id;view='kr-detail';saveData();closeModal();render();toast('创建成功','success');
+}
+function showEditKR(oId,krId){
+  var kr=findKR(oId,krId);if(!kr)return;
+  var curOwners=(kr.owners||[kr.owner]).filter(Boolean);
+  openModal('编辑 KR','<div class="fg"><label>KR 名称 *</label><input id="f_kt" value="'+esc(kr.title)+'"></div><div class="fg"><label>描述</label><textarea id="f_kd">'+esc(kr.description||'')+'</textarea></div><div class="fg"><label>负责人</label>'+ownerSelHTML(curOwners)+'</div><div class="fr"><div class="fg"><label>状态</label><select id="f_ks"><option'+(kr.status==='未开始'?' selected':'')+'>未开始</option><option'+(kr.status==='进行中'?' selected':'')+'>进行中</option><option'+(kr.status==='已完成'?' selected':'')+'>已完成</option><option'+(kr.status==='已延期'?' selected':'')+'>已延期</option></select></div><div class="fg"><label>目标值</label><input id="f_ktgt" value="'+esc(kr.target||'')+'"></div></div><div class="fg"><label>当前值</label><input id="f_kcur" value="'+esc(kr.current||'')+'"></div>','<button class="btn btn-ghost" data-action="closeModal">取消</button><button class="btn btn-p" data-action="updateKR" data-o="'+oId+'" data-kr="'+krId+'">保存</button>');
+  setTimeout(function(){initOwnerSelEvents();},100);
+}
+function updateKR(oId,krId){
+  var kr=findKR(oId,krId);if(!kr)return;
+  kr.title=document.getElementById('f_kt').value.trim()||kr.title;kr.description=document.getElementById('f_kd').value.trim();
+  var owners=readOwnerSel();if(owners.length){kr.owner=owners[0];kr.owners=owners;}
+  kr.status=document.getElementById('f_ks').value;kr.target=document.getElementById('f_ktgt').value.trim();kr.current=document.getElementById('f_kcur').value.trim();
+  saveData();closeModal();render();toast('保存成功','success');
+}
+function deleteKR(oId,krId){
+  var kr=findKR(oId,krId);if(!confirm('确定删除「'+(kr?kr.title:'')+'」？'))return;
+  var o=findO(oId);if(!o)return;
+  o.krs=o.krs.filter(function(x){return x.id!==krId;});
+  if(selectedKR===krId){selectedKR=null;view='o-detail';}
+  saveData();render();toast('已删除','info');
+}
+
+/* P */
+function showAddP(oId,krId){
+  var me=currentUser.name||currentUser.username;
+  openModal('添加项目','<div class="fg"><label>项目名称 *</label><input id="f_pt" placeholder="例如：优化客服响应流程"></div><div class="fg"><label>描述</label><textarea id="f_pd"></textarea></div><div class="fg"><label>负责人</label>'+ownerSelHTML([me])+'</div><div class="fr"><div class="fg"><label>截止日期</label><input id="f_pdl" type="date"></div><div class="fg"><label>状态</label><select id="f_ps"><option>未开始</option><option selected>进行中</option><option>已完成</option><option>已延期</option></select></div></div><div class="fg"><label>进度</label><input id="f_pp" type="number" min="0" max="100" value="0"></div>','<button class="btn btn-ghost" data-action="closeModal">取消</button><button class="btn btn-p" data-action="saveP" data-o="'+oId+'" data-kr="'+krId+'">创建</button>');
+  setTimeout(function(){initOwnerSelEvents();var f=document.getElementById('f_pt');if(f)f.focus();},100);
+}
+function saveP(oId,krId){
+  var t=document.getElementById('f_pt').value.trim();if(!t){toast('请输入项目名称','error');return;}
+  var kr=findKR(oId,krId);if(!kr)return;
+  var owners=readOwnerSel();
+  kr.projects.push({id:uid(),title:t,description:document.getElementById('f_pd').value.trim(),owner:owners[0]||'',owners:owners,deadline:document.getElementById('f_pdl').value,status:document.getElementById('f_ps').value,progress:parseInt(document.getElementById('f_pp').value)||0,ledger:[]});
+  selectedP=kr.projects[kr.projects.length-1].id;view='p-detail';saveData();closeModal();render();toast('创建成功','success');
+}
+function showEditP(oId,krId,pId){
+  var p=findP(oId,krId,pId);if(!p)return;
+  var curOwners=(p.owners||[p.owner]).filter(Boolean);
+  openModal('编辑项目','<div class="fg"><label>项目名称 *</label><input id="f_pt" value="'+esc(p.title)+'"></div><div class="fg"><label>描述</label><textarea id="f_pd">'+esc(p.description||'')+'</textarea></div><div class="fg"><label>负责人</label>'+ownerSelHTML(curOwners)+'</div><div class="fr"><div class="fg"><label>截止日期</label><input id="f_pdl" type="date" value="'+(p.deadline||'')+'"></div><div class="fg"><label>状态</label><select id="f_ps"><option'+(p.status==='未开始'?' selected':'')+'>未开始</option><option'+(p.status==='进行中'?' selected':'')+'>进行中</option><option'+(p.status==='已完成'?' selected':'')+'>已完成</option><option'+(p.status==='已延期'?' selected':'')+'>已延期</option></select></div></div><div class="fg"><label>进度</label><input id="f_pp" type="number" min="0" max="100" value="'+(p.progress||0)+'"></div>','<button class="btn btn-ghost" data-action="closeModal">取消</button><button class="btn btn-p" data-action="updateP" data-o="'+oId+'" data-kr="'+krId+'" data-p="'+pId+'">保存</button>');
+  setTimeout(function(){initOwnerSelEvents();},100);
+}
+function updateP(oId,krId,pId){
+  var p=findP(oId,krId,pId);if(!p)return;
+  p.title=document.getElementById('f_pt').value.trim()||p.title;p.description=document.getElementById('f_pd').value.trim();
+  var owners=readOwnerSel();if(owners.length){p.owner=owners[0];p.owners=owners;}
+  p.deadline=document.getElementById('f_pdl').value;p.status=document.getElementById('f_ps').value;p.progress=parseInt(document.getElementById('f_pp').value)||0;
+  saveData();closeModal();render();toast('保存成功','success');
+}
+function deleteP(oId,krId,pId){
+  var p=findP(oId,krId,pId);if(!confirm('确定删除「'+(p?p.title:'')+'」？'))return;
+  var kr=findKR(oId,krId);if(!kr)return;
+  kr.projects=kr.projects.filter(function(x){return x.id!==pId;});
+  if(selectedP===pId){selectedP=null;view='kr-detail';}
+  saveData();render();toast('已删除','info');
+}
+
+/* Ledger */
+function showAddLedger(oId,krId,pId){
+  _pendingFiles=[];
+  openModal('添加台账','<div class="fr"><div class="fg"><label>日期</label><input id="f_ld" type="date" value="'+new Date().toISOString().slice(0,10)+'"></div><div class="fg"><label>记录人</label><input id="f_la" value="'+esc(currentUser.name||currentUser.username)+'"></div></div><div class="fg"><label>内容 *</label><textarea id="f_lc" placeholder="记录进展、问题、决策..."></textarea></div><div class="fg"><label>附件</label>'+fileUploadHTML()+'</div>','<button class="btn btn-ghost" data-action="closeModal">取消</button><button class="btn btn-p" data-action="saveLedger" data-o="'+oId+'" data-kr="'+krId+'" data-p="'+pId+'">添加</button>');
+  setTimeout(function(){initFileUpload();var f=document.getElementById('f_lc');if(f)f.focus();},100);
+}
+function saveLedger(oId,krId,pId){
+  var c=document.getElementById('f_lc').value.trim();if(!c){toast('请输入内容','error');return;}
+  var p=findP(oId,krId,pId);if(!p)return;
+  if(!p.ledger)p.ledger=[];
+  var entry={id:uid(),date:document.getElementById('f_ld').value,author:document.getElementById('f_la').value.trim(),content:c};
+  if(_pendingFiles.length)entry.attachments=[].concat(_pendingFiles);
+  p.ledger.push(entry);
+  _pendingFiles=[];
+  saveData();closeModal();render();toast('已添加','success');
+}
+function deleteLedger(oId,krId,pId,lId){
+  if(!confirm('确定删除？'))return;
+  var p=findP(oId,krId,pId);if(!p)return;
+  p.ledger=(p.ledger||[]).filter(function(x){return x.id!==lId;});
+  saveData();render();toast('已删除','info');
+}
+
+/* Users */
+function showAddUser(){
+  var depts=getDepts();
+  var deptOpts='<option value="">-- 选择部门 --</option>';
+  for(var i=0;i<depts.length;i++)deptOpts+='<option value="'+esc(depts[i])+'">'+esc(depts[i])+'</option>';
+  deptOpts+='<option value="__custom__">✏️ 自定义输入...</option>';
+  openModal('添加用户','<div class="fg"><label>用户名 *</label><input id="f_uu" placeholder="登录用户名"></div><div class="fg"><label>姓名 *</label><input id="f_un" placeholder="显示名称"></div><div class="fg"><label>密码 *</label><input id="f_up" type="password" placeholder="至少4位"></div><div class="fg"><label>部门</label><select id="f_udept">'+deptOpts+'</select><input id="f_udept_custom" placeholder="输入部门名称" style="display:none;margin-top:6px"></div><div class="fg"><label>角色</label><select id="f_ur"><option value="user">成员</option><option value="admin">管理员</option></select></div>','<button class="btn btn-ghost" data-action="closeModal">取消</button><button class="btn btn-p" data-action="saveUser">创建</button>');
+  setTimeout(function(){
+    var sel=document.getElementById('f_udept');
+    var cus=document.getElementById('f_udept_custom');
+    if(sel)sel.addEventListener('change',function(){if(sel.value==='__custom__'){cus.style.display='';cus.focus();}else{cus.style.display='none';}});
+    var f=document.getElementById('f_uu');if(f)f.focus();
+  },100);
+}
+function saveUser(){
+  var u=document.getElementById('f_uu').value.trim(),n=document.getElementById('f_un').value.trim(),p=document.getElementById('f_up').value,r=document.getElementById('f_ur').value;
+  var deptSel=document.getElementById('f_udept'),deptCus=document.getElementById('f_udept_custom');
+  var dept=deptSel&&deptSel.value==='__custom__'?(deptCus&&deptCus.value||'').trim():(deptSel&&deptSel.value||'').trim();
+  if(!u||!n||!p){toast('请填写必填项','error');return;}if(p.length<4){toast('密码至少4位','error');return;}
+  for(var i=0;i<users.length;i++){if(users[i].username===u){toast('用户名已存在','error');return;}}
+  users.push({username:u,name:n,password:hashPwd(p),role:r,department:dept});saveUsers();closeModal();render();toast('创建成功','success');
+}
+function showEditUser(u){
+  var user=null;for(var i=0;i<users.length;i++){if(users[i].username===u){user=users[i];break;}}
+  if(!user)return;
+  var depts=getDepts();
+  var deptOpts='<option value="">-- 选择部门 --</option>';
+  for(var i=0;i<depts.length;i++){
+    var sel=depts[i]===(user.department||'')?' selected':'';
+    deptOpts+='<option value="'+esc(depts[i])+'"'+sel+'>'+esc(depts[i])+'</option>';
+  }
+  deptOpts+='<option value="__custom__">✏️ 自定义输入...</option>';
+  openModal('编辑用户','<div class="fg"><label>用户名</label><input value="'+esc(user.username)+'" disabled style="background:var(--bg-sunken)"></div><div class="fg"><label>姓名 *</label><input id="f_un" value="'+esc(user.name)+'"></div><div class="fg"><label>部门</label><select id="f_udept">'+deptOpts+'</select><input id="f_udept_custom" placeholder="输入部门名称" style="display:none;margin-top:6px"></div><div class="fg"><label>角色</label><select id="f_ur"><option value="user"'+(user.role!=='admin'?' selected':'')+'>成员</option><option value="admin"'+(user.role==='admin'?' selected':'')+'>管理员</option></select></div>','<button class="btn btn-ghost" data-action="closeModal">取消</button><button class="btn btn-p" data-action="updateUser" data-user="'+u+'">保存</button>');
+  setTimeout(function(){
+    var sel=document.getElementById('f_udept');
+    var cus=document.getElementById('f_udept_custom');
+    if(sel)sel.addEventListener('change',function(){if(sel.value==='__custom__'){cus.style.display='';cus.focus();}else{cus.style.display='none';}});
+  },100);
+}
+function updateUser(u){
+  var user=null;for(var i=0;i<users.length;i++){if(users[i].username===u){user=users[i];break;}}
+  if(!user)return;
+  user.name=document.getElementById('f_un').value.trim()||user.name;user.role=document.getElementById('f_ur').value;
+  var deptSel=document.getElementById('f_udept'),deptCus=document.getElementById('f_udept_custom');
+  user.department=deptSel&&deptSel.value==='__custom__'?(deptCus&&deptCus.value||'').trim():(deptSel&&deptSel.value||'').trim();
+  saveUsers();closeModal();render();toast('保存成功','success');
+}
+function deleteUser(u){
+  if(!confirm('确定删除 '+u+'？'))return;
+  users=users.filter(function(x){return x.username!==u;});saveUsers();render();toast('已删除','info');
+}
+function resetUserPwd(u){
+  openModal('重置密码','<div class="fg"><label>新密码 *</label><input id="f_np" type="password" placeholder="至少4位"></div>','<button class="btn btn-ghost" data-action="closeModal">取消</button><button class="btn btn-p" data-action="doResetPwd" data-user="'+u+'">确认</button>');
+}
+function doResetPwd(u){
+  var p=document.getElementById('f_np').value;if(!p||p.length<4){toast('密码至少4位','error');return;}
+  for(var i=0;i<users.length;i++){if(users[i].username===u){users[i].password=hashPwd(p);break;}}
+  saveUsers();closeModal();toast('已重置','success');
+}
+function showChangePwd(){
+  closeDropdowns();
+  openModal('修改密码','<div class="fg"><label>当前密码</label><input id="f_cpo" type="password"></div><div class="fg"><label>新密码</label><input id="f_cpn" type="password" placeholder="至少4位"></div><div class="fg"><label>确认密码</label><input id="f_cpc" type="password"></div>','<button class="btn btn-ghost" data-action="closeModal">取消</button><button class="btn btn-p" data-action="doChangePwd">修改</button>');
+}
+function doChangePwd(){
+  var o=document.getElementById('f_cpo').value,n=document.getElementById('f_cpn').value,c=document.getElementById('f_cpc').value;
+  if(hashPwd(o)!==currentUser.password){toast('密码错误','error');return;}
+  if(n.length<4){toast('至少4位','error');return;}if(n!==c){toast('两次不一致','error');return;}
+  for(var i=0;i<users.length;i++){if(users[i].username===currentUser.username){users[i].password=hashPwd(n);currentUser.password=users[i].password;break;}}
+  saveUsers();closeModal();toast('修改成功','success');
+}
+
+/* Import/Export */
+function exportData(){
+  var exp={okrData:data,users:[]};
+  for(var i=0;i<users.length;i++)exp.users.push({username:users[i].username,name:users[i].name,role:users[i].role});
+  var blob=new Blob([JSON.stringify(exp,null,2)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='okr_'+new Date().toISOString().slice(0,10)+'.json';a.click();
+  toast('已导出','success');
+}
+function importData(){document.getElementById('importFile').click();}
+function handleImport(e){
+  var f=e.target.files[0];if(!f)return;
+  var r=new FileReader();r.onload=function(ev){
+    try{
+      var d=JSON.parse(ev.target.result);
+      if(d.okrData&&d.okrData.objectives){
+        if(confirm('导入 '+d.okrData.objectives.length+' 个目标？')){data=d.okrData;saveData();selectedO=null;view='dashboard';render();toast('导入成功','success');}
+      }else toast('无效文件','error');
+    }catch(e){toast('解析失败','error');}
+  };r.readAsText(f);e.target.value='';
+}
+
+/* UI */
+function toggleSidebar(){var sb=document.getElementById('sidebar'),ov=document.getElementById('sidebarOv');if(sb)sb.classList.toggle('open');if(ov)ov.classList.toggle('show');}
+function closeSidebar(){var sb=document.getElementById('sidebar'),ov=document.getElementById('sidebarOv');if(sb)sb.classList.remove('open');if(ov)ov.classList.remove('show');}
+function toggleCollapse(){var sb=document.getElementById('sidebar');if(sb)sb.classList.toggle('collapsed');var btn=document.getElementById('sidebarToggle');if(btn)btn.textContent=sb.classList.contains('collapsed')?'▶':'◀';}
+function toggleDropdown(){var m=document.getElementById('uMenu');if(m)m.classList.toggle('show');}
+function closeDropdowns(){var m=document.getElementById('uMenu');if(m)m.classList.remove('show');}
+
+/* ============== EVENT DELEGATION ============== */
+document.addEventListener('click',function(e){
+  var t=e.target;
+
+  // data-action
+  var act=t.closest('[data-action]');
+  if(act){
+    var a=act.getAttribute('data-action');
+    var id=act.getAttribute('data-id');
+    var oId=act.getAttribute('data-o');
+    var krId=act.getAttribute('data-kr');
+    var pId=act.getAttribute('data-p');
+    var lId=act.getAttribute('data-l');
+    var user=act.getAttribute('data-user');
+
+    if(a==='closeModal')closeModal();
+    else if(a==='addO')showAddO();
+    else if(a==='saveO')saveO();
+    else if(a==='editO')showEditO(id);
+    else if(a==='updateO')updateO(id);
+    else if(a==='deleteO')deleteO(id);
+    else if(a==='addKR')showAddKR(id);
+    else if(a==='saveKR')saveKR(oId);
+    else if(a==='editKR')showEditKR(oId,krId);
+    else if(a==='updateKR')updateKR(oId,krId);
+    else if(a==='deleteKR')deleteKR(oId,krId);
+    else if(a==='addP')showAddP(oId,krId);
+    else if(a==='saveP')saveP(oId,krId);
+    else if(a==='editP')showEditP(oId,krId,pId);
+    else if(a==='updateP')updateP(oId,krId,pId);
+    else if(a==='deleteP')deleteP(oId,krId,pId);
+    else if(a==='addLedger')showAddLedger(oId,krId,pId);
+    else if(a==='saveLedger')saveLedger(oId,krId,pId);
+    else if(a==='deleteLedger')deleteLedger(oId,krId,pId,lId);
+    else if(a==='addUser')showAddUser();
+    else if(a==='saveUser')saveUser();
+    else if(a==='editUser')showEditUser(user);
+    else if(a==='updateUser')updateUser(user);
+    else if(a==='deleteUser')deleteUser(user);
+    else if(a==='resetPwd')resetUserPwd(user);
+    else if(a==='doResetPwd')doResetPwd(user);
+    else if(a==='doChangePwd')doChangePwd();
+    else if(a==='deptGroup'){window._deptFilter=act.getAttribute('data-dept');view='all-okr';render();}
+    else if(a==='clearDeptFilter'){window._deptFilter='';view='all-okr';render();}
+    e.stopPropagation();return;
+  }
+
+  // Dashboard metric clicks
+  var dashNav=t.closest('[data-dash-nav]');
+  if(dashNav){
+    var dv=dashNav.getAttribute('data-dash-nav');
+    if(dv==='all-okr'){view='all-okr';selectedO=null;selectedKR=null;selectedP=null;render();}
+    else if(dv==='my-okr'){view='my-okr';selectedO=null;selectedKR=null;selectedP=null;render();}
+    else if(dv==='ledger')toast('台账功能请进入具体项目查看','info');
+    return;
+  }
+  var dashFilter=t.closest('[data-dash-filter]');
+  if(dashFilter){
+    var st=dashFilter.getAttribute('data-dash-filter');
+    // Show filtered list in content
+    view='dashboard-filter';window._statusFilter=st;render();
+    return;
+  }
+
+  // data-nav
+  var nav=t.closest('[data-nav]');
+  if(nav){
+    var nv=nav.getAttribute('data-nav');
+    var oid=nav.getAttribute('data-oid');
+    var krid=nav.getAttribute('data-kr');
+    var pid=nav.getAttribute('data-p');
+    if(nv==='dashboard'){view='dashboard';selectedO=null;selectedKR=null;selectedP=null;render();}
+    else if(nv==='my-okr'){view='my-okr';selectedO=null;selectedKR=null;selectedP=null;render();}
+    else if(nv==='o-detail'){if(oid)selectO(oid);else{selectedKR=null;selectedP=null;view='o-detail';render();}}
+    else if(nv==='kr-detail'){selectedKR=krid;selectedP=null;view='kr-detail';render();}
+    else if(nv==='p-detail'){selectedP=pid;view='p-detail';render();}
+    return;
+  }
+
+  // Sidebar nav items
+  var ni=t.closest('.nav-item[data-view]');
+  if(ni){
+    var v=ni.getAttribute('data-view');
+    view=v;selectedO=null;selectedKR=null;selectedP=null;
+    render();closeSidebar();return;
+  }
+
+  // Table row
+  var tr=t.closest('tr[data-oid]');
+  if(tr){selectO(tr.getAttribute('data-oid'));return;}
+
+  // User card dropdown
+  if(t.closest('#userCard')){toggleDropdown();return;}
+
+  // Close dropdowns
+  if(!t.closest('.udrop'))closeDropdowns();
+
+  // Modal overlay click
+  if(t.id==='modalOv')closeModal();
+});
+
+/* ============== STATIC BINDINGS ============== */
+document.getElementById('btnLogin').addEventListener('click',doLogin);
+document.getElementById('sidebarToggle').addEventListener('click',toggleCollapse);
+document.getElementById('sidebarBrand').addEventListener('click',function(){var sb=document.getElementById('sidebar');if(sb&&sb.classList.contains('collapsed'))toggleCollapse();});
+document.getElementById('sidebarOv').addEventListener('click',closeSidebar);
+document.getElementById('mobileToggle').addEventListener('click',toggleSidebar);
+document.getElementById('modalX').addEventListener('click',closeModal);
+document.getElementById('btnChangePwd').addEventListener('click',showChangePwd);
+document.getElementById('btnExport').addEventListener('click',function(){closeDropdowns();exportData();});
+document.getElementById('btnImport').addEventListener('click',function(){closeDropdowns();importData();});
+document.getElementById('btnLogout').addEventListener('click',doLogout);
+document.getElementById('importFile').addEventListener('change',handleImport);
+document.getElementById('loginUser').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});
+document.getElementById('loginPass').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});
+
+document.addEventListener('keydown',function(e){
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.tagName==='SELECT')return;
+  if(e.key==='Escape'){closeModal();return;}
+  if(!currentUser)return;
+  if(e.key==='n'||e.key==='N'){e.preventDefault();showAddO();}
+  if(e.key==='h'||e.key==='H'){e.preventDefault();view='dashboard';selectedO=null;selectedKR=null;selectedP=null;render();}
+});
+
+/* INIT */
+tryAutoLogin();
+</script>
+</body>
+</html>
